@@ -1,0 +1,23 @@
+IO.write("Part1:\n")
+
+File.read!("01.txt")
+|> String.split()
+|> Enum.map(&Integer.parse/1)
+|> Enum.frequencies()
+|> Enum.sort_by(fn d -> elem(d, 1) end, :desc)
+|> Enum.take(3)
+|> Enum.map(fn e -> elem(e, 0) |> elem(0) end)
+|> Enum.reduce(&*/2)
+|> IO.write()
+
+IO.write("\nPart2:\n")
+
+File.read!("01.txt")
+|> String.split()
+|> Enum.map(&Integer.parse/1)
+|> Enum.frequencies()
+|> Enum.sort_by(fn d -> elem(d, 1) end, :asc)
+|> Enum.take(3)
+|> Enum.map(fn e -> elem(e, 0) |> elem(0) end)
+|> Enum.reduce(&*/2)
+|> IO.write()
