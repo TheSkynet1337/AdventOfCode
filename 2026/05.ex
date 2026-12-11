@@ -22,16 +22,7 @@ defmodule Day5 do
   end
 
   defp act_token("->", [original, num], stack) do
-    stack
-    |> String.graphemes()
-    |> Enum.map(fn
-      char when char == original ->
-        num
-
-      char ->
-        char
-    end)
-    |> Enum.join()
+    String.replace(stack, original, num)
   end
 
   defp act_token("bksp", _num, stack) do
@@ -56,12 +47,31 @@ defmodule Day5 do
     end
   end
 
-  def resolve_list([], stack) do
-    stack
-  end
+  def try_buttons(buttons, seen, curr) do
+    buttons_to_stack =
+      buttons
+      |> Enum.map(fn button -> {curr ++ [button], read_token(button, Map.fetch!(seen, curr))} end)
 
-  def resolve_list([t | ts], stack) do
-    resolve_list(ts, read_token(t, stack))
+    new_seen =
+      buttons_to_stack
+      |> Enum.filter(fn {_k, stack} -> String.length(stack) < 5 end)
+      |> Enum.into(seen)
+
+    candidates =
+      buttons_to_stack
+      |> Enum.filter(fn {_k, stack} -> String.length(stack) < 5 end)
+      |> Enum.filter(fn {_k, stack} -> Map.fetch!(seen, curr) != stack end)
+      |> Enum.filter(fn {_k, stack} -> !Enum.member?(Map.values(seen), stack) end)
+      |> Enum.map(fn {k, _} -> k end)
+
+    case candidates do
+      [] ->
+        new_seen
+
+      candidates ->
+        candidates
+        |> Enum.reduce(new_seen, fn k, seen_so_far -> try_buttons(buttons, seen_so_far, k) end)
+    end
   end
 end
 
@@ -72,11 +82,22 @@ input =
   |> String.split(" ", trim: true)
   |> Enum.map(&String.replace(&1, "\n", ""))
 
+IO.puts("Part1:")
+
 1..3
 |> Enum.flat_map(fn k ->
   Day5.permutations_with_repetition(k, input)
-  |> Enum.map(fn perm -> Day5.resolve_list(perm, "0") end)
+  |> Enum.map(fn perm -> Enum.reduce(perm, "0", &Day5.read_token/2) end)
 end)
+|> Enum.map(&String.to_integer/1)
+|> Enum.uniq()
+|> Enum.sum()
+|> IO.inspect()
+
+IO.puts("Part2:")
+
+Day5.try_buttons(input, %{[] => "0"}, [])
+|> Map.values()
 |> Enum.map(&String.to_integer/1)
 |> Enum.uniq()
 |> Enum.sum()

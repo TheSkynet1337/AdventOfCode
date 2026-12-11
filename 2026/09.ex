@@ -5,24 +5,16 @@ defmodule Day9 do
   @connects_left ["-", "J", "7", "."]
   @connects_right ["-", "F", "L", "."]
 
-  def can_dir?(connects, dir, :applicable) do
-    case dir do
-      :error ->
-        true
-
-      {:ok, symbol} ->
-        Enum.member?(connects, symbol)
-    end
+  def can_dir?(connects, {:ok, symbol}, _) do
+    Enum.member?(connects, symbol)
   end
 
-  def can_dir?(connects, dir, :find) do
-    case dir do
-      :error ->
-        false
+  def can_dir?(_connects, :error, :applicable) do
+    true
+  end
 
-      {:ok, symbol} ->
-        Enum.member?(connects, symbol)
-    end
+  def can_dir?(_connects, :error, :find) do
+    false
   end
 
   def find_candidates(input, {{x, y}, curr}) do
@@ -130,9 +122,10 @@ defmodule Day9 do
     input
   end
 
-  def apply_improvement(input, [{{x, y}, new_symbol} | rest]) do
-    test = Map.put(input, {x, y}, new_symbol)
-    apply_improvement(test, rest)
+  def apply_improvement(input, improvements) do
+    Enum.reduce(improvements, input, fn {coord, symbol}, acc ->
+      Map.put(acc, coord, symbol)
+    end)
   end
 
   def improve_board(input) do
@@ -140,9 +133,7 @@ defmodule Day9 do
       Enum.map(input, fn coord -> find_candidates(input, coord) end)
 
     improvements =
-      candidates
-      |> Enum.filter(fn {_, candidates} -> length(candidates) == 1 end)
-      |> Enum.map(fn {{x, y}, [candidate | _]} -> {{x, y}, candidate} end)
+      for {coord, [symbol]} <- candidates, do: {coord, symbol}
 
     if improvements == [],
       do: input,

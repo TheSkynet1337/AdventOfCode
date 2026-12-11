@@ -18,6 +18,6 @@ end
 
 IO.inspect(start)
 IO.inspect(length)
-start = String.to_integer(start) + 100_000_000_000_000
+start = String.to_integer(start)
 length = String.to_integer(length)
 IO.inspect(String.slice(Day8.extend(seed, 1, start), (start - 1)..(start + length - 2)))
